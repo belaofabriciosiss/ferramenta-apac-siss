@@ -106,9 +106,9 @@ export function gerarLinha14(linhaExcel, numeroApac, cabecalho) {
   const _numResidencia = String(linhaExcel['NÚMERO CORRESPONDENTE A RESIDÊNCIA DO PACIENTE'] || '').trim()
   linha += padText(_numResidencia || 'S/N', 5) // NUMERO (S/N quando vazio)
   
-  // Limpeza de caracteres especiais no complemento: º ª . | / ( ) : - , substituídos por espaço
+  // Limpeza de caracteres especiais no complemento: º ° ª . | / ( ) : - , substituídos por espaço
   const _complemento = String(linhaExcel['COMPLEMENTO DO LOGRADOURO DO PACIENTE'] || '')
-    .replace(/[ºª.|/():,-]/g, ' ')
+    .replace(/[º°ª.|/():,-]/g, ' ')
   linha += padText(_complemento, 10) // COMPLEMENTO (10 caracteres)
   
   linha += padNum(linhaExcel['CEP (8 DÍGITOS)'], 8) // CEP
