@@ -17,23 +17,40 @@ function resolverIdPaciente(row) {
   return String(row['CD_RECEPCAO'] || '').trim()
 }
 
+function saoRegistrosDuplicados(r1, r2) {
+  if (r1.cdRecepcao && r1.cdRecepcao === r2.cdRecepcao && r1.cdAtendimento !== r2.cdAtendimento) {
+    return false
+  }
+  return true
+}
+
 // Pré-processamento: detecta pares (ID_PACIENTE, PROCEDIMENTO_PRINCIPAL) duplicados e registra as linhas do Excel
 function buildContexto(dados) {
-  const paresLinhas = {}
+  const paresRegistros = {}
   dados.forEach((row, idx) => {
     const idPaciente = resolverIdPaciente(row)
     const proc       = normalizarProc(row['PROCEDIMENTO_PRINCIPAL'])
     if (!idPaciente || !proc.replace(/0/g, '')) return
     const key = `${idPaciente}||${proc}`
-    if (!paresLinhas[key]) paresLinhas[key] = []
+    if (!paresRegistros[key]) paresRegistros[key] = []
     // Linha do Excel: índice 0 corresponde à linha 2 do Excel (linha 1 é cabeçalho)
-    paresLinhas[key].push(idx + 2)
+    paresRegistros[key].push({
+      linha: idx + 2,
+      cdRecepcao: String(row['CD_RECEPCAO'] || '').trim(),
+      cdAtendimento: String(row['CD_ATENDIMENTO'] || '').trim(),
+    })
   })
 
   const paresdup = new Map()
-  for (const [key, linhas] of Object.entries(paresLinhas)) {
-    if (linhas.length > 1) {
-      paresdup.set(key, linhas)
+  for (const [key, registros] of Object.entries(paresRegistros)) {
+    if (registros.length <= 1) continue
+    for (const reg of registros) {
+      const linhasDup = registros
+        .filter(outro => outro.linha === reg.linha || saoRegistrosDuplicados(reg, outro))
+        .map(outro => outro.linha)
+      if (linhasDup.length > 1) {
+        paresdup.set(`${key}||${reg.linha}`, linhasDup)
+      }
     }
   }
 
@@ -57,11 +74,11 @@ function validarProfissionaisDistintos(row) {
   return null
 }
 
-function validarDuplicidade(row, ctx) {
+function validarDuplicidade(row, ctx, linhaExcel) {
   const idPaciente = resolverIdPaciente(row)
   const proc       = normalizarProc(row['PROCEDIMENTO_PRINCIPAL'])
   if (!idPaciente || !proc.replace(/0/g, '')) return null
-  const key = `${idPaciente}||${proc}`
+  const key = `${idPaciente}||${proc}||${linhaExcel}`
   const linhas = ctx.paresdup.get(key)
   if (linhas) {
     return {
@@ -125,7 +142,7 @@ export function executarConsistencia(dados, nomeArquivo) {
     const cpf        = normalizarCPF(row['CPF DO INDIVIDUO'])
     const chave      = resolverIdPaciente(row) || JSON.stringify(row)
 
-    const errosLinha = REGRAS.map(r => r.fn(row, ctx)).filter(Boolean)
+    const errosLinha = REGRAS.map(r => r.fn(row, ctx, linhaExcel)).filter(Boolean)
     if (errosLinha.length === 0) return
 
     if (!porPaciente.has(chave)) {
@@ -230,7 +247,7 @@ export function executarConsistencia(dados, nomeArquivo) {
  * Retorna { dadosLimpos, totalRemovidos }
  */
 export function removerDuplicidades(dados) {
-  const vistos = new Set()
+  const vistos = new Map()
   const dadosLimpos = []
   let totalRemovidos = 0
 
@@ -240,11 +257,17 @@ export function removerDuplicidades(dados) {
 
     if (idPaciente && proc.replace(/0/g, '')) {
       const key = `${idPaciente}||${proc}`
-      if (vistos.has(key)) {
+      const atual = {
+        cdRecepcao: String(row['CD_RECEPCAO'] || '').trim(),
+        cdAtendimento: String(row['CD_ATENDIMENTO'] || '').trim(),
+      }
+      const lista = vistos.get(key) || []
+      if (lista.some(prev => saoRegistrosDuplicados(atual, prev))) {
         totalRemovidos++
         continue // Pula linhas duplicadas (descarta)
       }
-      vistos.add(key)
+      lista.push(atual)
+      vistos.set(key, lista)
     }
 
     dadosLimpos.push(row)
