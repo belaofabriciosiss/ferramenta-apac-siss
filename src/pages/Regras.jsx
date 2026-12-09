@@ -25,7 +25,7 @@ const SECOES = [
       {
         id: 'R03',
         titulo: 'Duplicidade de Paciente + Procedimento',
-        descricao: 'A combinação de Paciente (identificado por CPF, Cartão SUS ou CD_RECEPCAO, nessa ordem de prioridade) e PROCEDIMENTO_PRINCIPAL não pode aparecer mais de uma vez na mesma planilha. Registros duplicados são apontados como erro indicando as linhas do Excel.',
+        descricao: 'A combinação de Paciente (identificado por CPF, Cartão SUS ou CD_RECEPCAO, nessa ordem de prioridade) e PROCEDIMENTO_PRINCIPAL não pode aparecer mais de uma vez na mesma planilha, exceto se o campo CD_RECEPCAO for igual e o campo CD_ATENDIMENTO for diferente. Registros duplicados são apontados como erro indicando as linhas do Excel.',
         tipo: 'alerta',
       },
       {
@@ -225,7 +225,7 @@ const SECOES = [
       {
         id: 'R32',
         titulo: 'Caracteres Especiais no Complemento do Logradouro',
-        descricao: 'No campo "COMPLEMENTO DO LOGRADOURO DO PACIENTE", os caracteres "º", "ª", ".", "|", "/", "(", ")", ":", "-", "," são substituídos automaticamente por espaço vazio, mantendo o tamanho fixo de 10 caracteres do campo.',
+        descricao: 'No campo "COMPLEMENTO DO LOGRADOURO DO PACIENTE", os caracteres "º", "°", "ª", ".", "|", "/", "(", ")", ":", "-", "," são substituídos automaticamente por espaço vazio, mantendo o tamanho fixo de 10 caracteres do campo.',
         tipo: 'info',
       },
       {
