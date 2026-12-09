@@ -22,7 +22,13 @@ const SECOES = [
       {
         id: 'R03',
         titulo: 'Duplicidade de Paciente + Procedimento',
-        descricao: 'A combinação de Paciente (identificado por CPF, Cartão SUS ou CD_RECEPCAO, nessa ordem de prioridade) e PROCEDIMENTO_PRINCIPAL não pode aparecer mais de uma vez na mesma planilha. Registros duplicados são apontados como erro.',
+        descricao: 'A combinação de Paciente (identificado por CPF, Cartão SUS ou CD_RECEPCAO, nessa ordem de prioridade) e PROCEDIMENTO_PRINCIPAL não pode aparecer mais de uma vez na mesma planilha, exceto se o campo CD_RECEPCAO for igual e o campo CD_ATENDIMENTO for diferente. Registros duplicados são apontados como erro.',
+        tipo: 'alerta',
+      },
+      {
+        id: 'R03.4',
+        titulo: 'CNS do Médico Executante',
+        descricao: 'O campo "CNS MÉDICO EXECUTANTE DO PROCEDIMENTO" deve iniciar com o dígito 7. Caso seja diferente de 7 (ou esteja vazio), o atendimento é apontado no relatório.',
         tipo: 'alerta',
       },
     ],
@@ -67,7 +73,7 @@ const SECOES = [
       {
         id: 'R07',
         titulo: 'Ordem das Linhas 13',
-        descricao: '1ª linha: Procedimento principal (da coluna PROCEDIMENTO_PRINCIPAL). 2ª linha: Código fixo 0301010072 (quantidade 1). 3ª linha em diante: Procedimentos mapeados/secundários do OCI (quantidade 1 cada).',
+        descricao: '1ª linha: Procedimento principal (da coluna PROCEDIMENTO_PRINCIPAL). 2ª linha: Código fixo suplementar 0301010072/0301010048 (quantidade lida de QUANTIDADE_CONSULTA ou padrão 1). 3ª linha em diante: Procedimentos mapeados/secundários do OCI (quantidade 1 cada).',
         tipo: 'info',
       },
       {
@@ -78,8 +84,8 @@ const SECOES = [
       },
       {
         id: 'R09',
-        titulo: 'Procedimentos Dinâmicos (Ortopedia e Câncer de Mama Inicial)',
-        descricao: 'Para os procedimentos 0903010011 (Ortopedia) e 0901010014 (Câncer de Mama Inicial), os procedimentos secundários são lidos dinamicamente da coluna "PROCEDIMENTO_SECUNDARIO" da planilha (separados por vírgula).',
+        titulo: 'Procedimentos Dinâmicos (Ortopedia, Câncer de Mama Inicial, ORL, Coronariana Crônica Prog. I, Ortopedia Rad./Tomo., Câncer Colorretal e GIN2 Sangramento I)',
+        descricao: 'Para os procedimentos 0903010011 (Ortopedia), 0901010014 (Câncer de Mama Inicial), 0904010031 (ORL), 0902010042 (Síndrome Coronariana Crônica - Progressão I), 0903010038 (Ortopedia Rad./Tomo.), 0901010081 (Câncer Colorretal) e 0906010039 (GIN2 Sangramento I), os procedimentos secundários são lidos dinamicamente da coluna "PROCEDIMENTO_SECUNDARIO" da planilha (separados por vírgula).',
         tipo: 'destaque',
       },
     ],
@@ -181,9 +187,27 @@ const SECOES = [
       },
       {
         id: 'R25',
-        titulo: 'Síndrome Coronariana Crônica – Progressão da Avaliação Diagnóstica I (0902010042)',
-        descricao: 'CBO lido de CBO_PROC_PRINCIPAL. Gera fixo 0301010072 (qtde 1). Procedimentos compatíveis lidos da coluna PROCEDIMENTO_COMPATIVEL.',
-        tipo: 'mapa',
+        titulo: 'Síndrome Coronariana Crônica – Progressão da Avaliação Diagnóstica I (0902010042) — Dinâmico',
+        descricao: 'Procedimentos secundários lidos da coluna PROCEDIMENTO_SECUNDARIO da planilha com CBO de CBO_PROC_SECUNDARIO. Gera fixo 0301010072 (qtde 1, CBO de CBO_PROC_PRINCIPAL). Procedimentos compatíveis lidos de PROCEDIMENTO_COMPATIVEL.',
+        tipo: 'destaque',
+      },
+      {
+        id: 'R26',
+        titulo: 'Ortopedia com Recursos de Radiologia e Tomografia Computadorizada (0903010038) — Dinâmico',
+        descricao: 'CBO lido de CBO_PROC_PRINCIPAL. Gera fixo 0301010072 (qtde 1). Procedimentos secundários e compatíveis lidos da planilha com CBO de CBO_PROC_COMPATIVEL.',
+        tipo: 'destaque',
+      },
+      {
+        id: 'R27',
+        titulo: 'Avaliação Diagnóstica de Câncer Colorretal (0901010081) — Dinâmico',
+        descricao: 'CBO lido de CBO_PROC_PRINCIPAL. Gera fixo 0301010072 (qtde 1). Procedimentos secundários e compatíveis lidos da planilha com CBO de CBO_PROC_COMPATIVEL.',
+        tipo: 'destaque',
+      },
+      {
+        id: 'R28',
+        titulo: 'Saúde da Mulher – Ginecologia (GIN2) - Sangramento Uterino Anormal I (0906010039) — Dinâmico',
+        descricao: 'CBO lido de CBO_PROC_PRINCIPAL. Gera fixo 0301010072 (qtde 1). Procedimentos secundários e compatíveis lidos da planilha com CBO de CBO_PROC_COMPATIVEL.',
+        tipo: 'destaque',
       },
     ],
   },
@@ -195,7 +219,7 @@ const SECOES = [
       {
         id: 'R24',
         titulo: 'Soma de Controle',
-        descricao: 'Para cada atendimento, soma-se: código do proc. principal + 1, código 0301010072 + 1, código de cada proc. mapeado + 1, e o número APAC (linha 06). O valor final é: (somaTotal mod 1111) + 1111, resultando em um valor entre 1111 e 2221.',
+        descricao: 'Para cada atendimento, soma-se: código do proc. principal + qty real (de PROCEDIMENTO_PRINCIPAL_QUANTIDADE ou 1), código fixo suplementar (0301010072 ou 0301010048) + qty real, código de cada proc. mapeado/compatível + 1, e o número APAC (linha 06). O valor final é: (somaTotal mod 1111) + 1111, resultando em um valor entre 1111 e 2221.',
         tipo: 'info',
       },
     ],
