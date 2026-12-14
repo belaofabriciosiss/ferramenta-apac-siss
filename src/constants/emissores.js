@@ -16,4 +16,5 @@ export const EMISSORES = [
   { municipio: 'Campos dos Goytacazes', codigo: 'M330100001' },
   { municipio: 'Jundiaí', codigo: 'M352590001' },
   { municipio: 'Barueri', codigo: 'M350570001' },
+  { municipio: 'São Caetano', codigo: 'M354880001' },
 ]
